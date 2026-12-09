@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>English Expression Tracker</title>
+<meta name="claude:search" content="스픽 등에서 배운 영어 표현을 날짜별로 등록하는 연간 학습 달력 앱입니다. AI가 예문과 한국어 문제를 만들고, 영어로 답하면 채점과 피드백을 해 줍니다. 오답 복습과 랜덤 복습을 지원하며 Notion 같은 깔끔한 디자인입니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--card:#fff;--tx:#111827;--mu:#6b7280;--bd:#e8eaee;--ac:#2563eb;--acb:#eff5ff;--ok:#1a8f4c;--okb:#e6f6ec;--bad:#d1342f;--badb:#fdecea;--warn:#b7791f;--warnb:#fdf3dc}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#202225;--tx:#e8e9ea;--mu:#9aa0a6;--bd:#33363a;--ac:#6ea0ff;--acb:#25324d;--ok:#4cc37f;--okb:#1d3a2a;--bad:#ff7d78;--badb:#412322;--warn:#e6b34f;--warnb:#3d3419}}
+:root[data-theme="dark"]{--bg:#17181a;--card:#202225;--tx:#e8e9ea;--mu:#9aa0a6;--bd:#33363a;--ac:#6ea0ff;--acb:#25324d;--ok:#4cc37f;--okb:#1d3a2a;--bad:#ff7d78;--badb:#412322;--warn:#e6b34f;--warnb:#3d3419}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Pretendard Variable",Pretendard,Inter,"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:20px;margin:0;cursor:pointer}
+h2{font-size:17px;margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:38px}
+button:hover{background:var(--acb)}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.pri:hover{opacity:.9}
+button.dng{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+input,textarea{width:100%;border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:9px 10px}
+textarea{resize:vertical;min-height:90px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat b{display:block;font-size:22px}.stat span{color:var(--mu);font-size:12px}
+.year{display:block}
+.mname{font-weight:600;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dow{font-size:10px;color:var(--mu);text-align:center}
+.day{min-height:96px;border-radius:6px;padding:3px 5px;font-size:12px;cursor:pointer;border:1px solid transparent;overflow:hidden;background:transparent}
+.day:hover{border-color:var(--ac)}
+.day .n{font-size:11px;color:var(--mu)}
+.day.has{background:var(--acb)}.day.has .n{color:var(--ac);font-weight:700}
+.day.today .n{background:var(--ac);color:#fff;border-radius:8px;padding:0 5px}
+.day div.e{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.day .more{color:var(--ac);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ex{cursor:pointer}.ex:hover{border-color:var(--ac)}
+.ex .t{font-weight:700;font-size:16px}.mu{color:var(--mu);font-size:13px}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;background:var(--bd)}
+.tag.s1{background:var(--acb);color:var(--ac)}.tag.s2{background:var(--okb);color:var(--ok)}.tag.s3{background:var(--warnb);color:var(--warn)}
+.q{font-size:19px;font-weight:600;margin:10px 0;line-height:1.55}
+.fb{white-space:pre-wrap;line-height:1.65}
+.good{background:var(--okb);border-left:4px solid var(--ok);padding:10px;border-radius:6px;margin:8px 0}
+.bad{background:var(--badb);border-left:4px solid var(--bad);padding:10px;border-radius:6px;margin:8px 0}
+.bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.back{margin-bottom:10px}
+.hist{border-top:1px solid var(--bd);padding:10px 0}
+.msg{padding:10px;border-radius:8px;background:var(--warnb);color:var(--warn);margin-bottom:10px;font-size:13px}
+body{-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+.card{border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:#fff;z-index:5;padding:10px 0;border-bottom:1px solid var(--bd)}
+h1{font-size:19px;font-weight:700;color:var(--ac)}
+button{border-radius:10px;font-weight:500;transition:.15s}
+button.pri{box-shadow:0 1px 2px rgba(37,99,235,.3)}
+input:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px;border-color:var(--ac)}
+.grid{gap:4px}.day{border-radius:10px}.stat b{color:var(--ac)}
+@media(max-width:600px){.wrap{padding:10px}.q{font-size:17px}.day{min-height:68px;font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app">불러오는 중…</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const S={year:2026,qn:30,month:new Date().getMonth(),exprs:[],view:{n:'home'},busy:false,notice:'',col:null,sample:null,cur:null};
+
+/* ---------- storage ---------- */
+function lsGet(){try{return JSON.parse(localStorage.getItem('eet')||'[]')}catch(e){return[]}}
+function lsSet(){try{localStorage.setItem('eet',JSON.stringify(S.exprs))}catch(e){}}
+async function save(x){
+  if(S.col){try{await S.col.doc(x.id).set(JSON.parse(JSON.stringify(x)))}catch(e){S.notice='저장 중 오류가 발생했습니다.'}}
+  else lsSet();
+}
+async function remove(id){
+  S.exprs=S.exprs.filter(x=>x.id!==id);
+  if(S.col){try{await S.col.doc(id).delete()}catch(e){}}else lsSet();
+}
+async function init(){
+  S.exprs=lsGet();render();
+  try{claude.use('sample').then(s=>{S.sample=s}).catch(()=>{})}catch(e){}
+  try{
+    const[user,db]=await Promise.all([claude.use('user'),claude.use('db')]);
+    if(user&&db){const id=await user.id();const col=db.collection('data/users/'+id);
+      const snap=await col.get();const rem=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data())));
+      const ids=new Set(rem.map(x=>x.id));S.col=col;
+      for(const x of S.exprs)if(!ids.has(x.id)){rem.push(x);await col.doc(x.id).set(JSON.parse(JSON.stringify(x)))}
+      S.exprs=rem;if(S.view.n==='home'||S.view.n==='day')render();}
+  }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+const att=x=>x.attempts||[];
+const status=x=>{const a=att(x);if(!a.length)return 0;const last=a[a.length-1];
+  if(a.filter(t=>!t.ok&&!t.fixed).length)return 3;return a.length>=5?2:1};
+const SN=['미연습','연습 중','연습 완료','복습 필요'];
+const wrongList=()=>S.exprs.flatMap(x=>att(x).map((t,i)=>({x,t,i})).filter(o=>!o.t.ok&&!o.t.fixed));
+const go=v=>{S.view=v;S.notice=S.view.n==='home'?S.notice:'';render();scrollTo(0,0)};
+const byDate=d=>S.exprs.filter(x=>x.date===d);
+const pct=x=>{const a=att(x);return a.length?Math.round(a.filter(t=>t.ok).length/a.length*100):0};
+
+/* ---------- views ---------- */
+function render(){
+  const v=S.view,a=$('#app');
+  const top=`<header><h1 id="logo">📅 English Expression Tracker</h1><div class="row">
+    <button id="rnd">🎲 랜덤 복습</button><button id="wr">❌ 오답 복습 (${wrongList().length})</button>
+    <button class="pri" id="add">＋ 표현 등록</button></div></header>`;
+  const msg=S.notice?`<div class="msg">${esc(S.notice)}</div>`:'';
+  a.innerHTML=top+msg+({home,day,add:addv,prac,hist,wrong}[v.n]||home)();
+  bind();
+}
+function home(){
+  const y=S.year,now=today(),m0=now.slice(0,7);
+  const tot=S.exprs.length,mon=S.exprs.filter(x=>x.date.startsWith(m0)).length;
+  const done=S.exprs.filter(x=>status(x)===2).length;
+  const rate=tot?Math.round(done/tot*100):0;
+  const recent=[...S.exprs].sort((p,q)=>(q.created||0)-(p.created||0)).slice(0,8);
+  let months='';
+  for(let m=S.month;m<=S.month;m++){
+    const first=new Date(y,m,1).getDay(),len=new Date(y,m+1,0).getDate();
+    let g=['일','월','화','수','목','금','토'].map(d=>`<div class="dow">${d}</div>`).join('');
+    for(let i=0;i<first;i++)g+='<div></div>';
+    for(let d=1;d<=len;d++){
+      const ds=`${y}-${pad(m+1)}-${pad(d)}`,ex=byDate(ds);
+      g+=`<div class="day ${ex.length?'has':''} ${ds===now?'today':''}" data-d="${ds}"><span class="n">${d}</span>`+
+        ex.slice(0,4).map(e=>`<div class="e">${esc(e.text)}</div>`).join('')+
+        (ex.length>4?`<div class="more">+${ex.length-4}</div>`:'')+`</div>`;
+    }
+    months+=`<div class="card"><div class="mname" style="font-size:18px">${y}년 ${m+1}월</div><div class="grid">${g}</div></div>`;
+  }
+  return `<div class="stats">
+    <div class="card stat"><b>${tot}</b><span>총 등록 표현</span></div>
+    <div class="card stat"><b>${mon}</b><span>이번 달 학습 표현</span></div>
+    <div class="card stat"><b>${rate}%</b><span>전체 연습 완료율</span></div></div>
+    <div class="row" style="margin-bottom:10px"><button id="pm">◀ 이전 달</button><button id="tdy">오늘</button><button id="nm">다음 달 ▶</button></div>
+    <div class="year">${months}</div>
+    <div class="card" style="margin-top:14px"><h2>최근 학습한 표현</h2>
+    ${recent.length?recent.map(e=>`<span class="tag s${status(e)}" style="margin:2px;cursor:pointer;font-size:13px" data-ex="${e.id}">${esc(e.text)}</span>`).join(''):'<span class="mu">아직 등록한 표현이 없습니다. “표현 등록”을 눌러 시작하세요.</span>'}</div>`;
+}
+function day(){
+  const d=S.view.d,ex=byDate(d);
+  return `<button class="back" id="bk">← 달력으로</button><h2>${d.replace(/-/g,'.')} 학습 표현</h2>
+  <div class="row" style="margin-bottom:10px"><button class="pri" id="addd">＋ 이 날짜에 표현 등록</button></div>
+  ${ex.length?`<div class="cards">${ex.map(e=>`<div class="card ex" data-ex="${e.id}"><div class="t">${esc(e.text)}</div>
+   <div class="mu">${esc(e.meaning||'의미 미입력')}</div><div style="margin-top:8px" class="row">
+   <span class="tag s${status(e)}">${SN[status(e)]}</span><span class="mu">${att(e).length}문장 · 마지막 ${att(e).length?new Date(att(e).slice(-1)[0].ts).toLocaleDateString('ko-KR'):'-'}</span></div></div>`).join('')}</div>`
+  :'<div class="card mu">이 날짜에 등록된 표현이 없습니다. 위 버튼으로 등록하세요.</div>'}`;
+}
+function addv(){
+  const d=S.view.d||today();
+  return `<button class="back" id="bk">← 돌아가기</button><div class="card"><h2>표현 등록</h2>
+  <label class="mu">학습 날짜</label><input type="date" id="fd" value="${d}" style="max-width:200px;margin-bottom:10px">
+  <label class="mu">표현 (한 줄에 하나, 의미는 “|” 뒤에 입력 · 선택)</label>
+  <textarea id="ft" placeholder="By the time | ~할 때쯤&#10;Be supposed to&#10;End up ~ing | 결국 ~하게 되다"></textarea>
+  <label class="mu" style="display:block;margin-top:10px">추가 메모 (선택, 모든 표현에 공통 적용)</label>
+  <input id="fm"><div class="row" style="margin-top:12px"><button class="pri" id="fs">등록하기</button></div></div>`;
+}
+function prac(){
+  const x=S.exprs.find(e=>e.id===S.view.id);if(!x)return'<div class="card">표현을 찾을 수 없습니다.</div>';
+  const p=S.cur;
+  const n=att(x).length;
+  let body='';
+  if(!p)body=jsonPanel(x)+(S.sample?`<div style="margin-top:12px"><button id="gen" ${S.busy?'disabled':''}>${S.busy?'AI가 문제를 만드는 중…':'또는 AI로 바로 문제 만들기'}</button></div>`:'');
+  else body=`<div class="mu">문제 ${S.qi+1} / ${S.qs.length}</div><div class="q">${esc(p.ko)}</div>
+    <textarea id="ans" placeholder="영어로 작성하세요" ${p.res?'disabled':''}>${esc(p.user||'')}</textarea>
+    <div class="row" style="margin-top:8px">${p.res?'':`<button class="pri" id="sub" ${S.busy?'disabled':''}>${S.busy?'채점 중…':'제출'}</button>`}
+    ${p.res&&p.res.ok!==null?(S.qi<S.qs.length-1?'<button class="pri" id="nxt">다음 문제 →</button>':(S.sample?'<button id="more">AI로 5문제 더</button>':'')+'<button class="pri" id="fin">끝내기</button>'):''}</div>
+    ${p.res?fbHtml(p.res):''}`;
+  return `<button class="back" id="bk">← 돌아가기</button><div class="card">
+   <div class="row" style="justify-content:space-between"><div><div style="font-size:22px;font-weight:700">${esc(x.text)}</div>
+   <div class="mu">${esc(x.meaning||'')} ${x.memo?'· '+esc(x.memo):''}</div></div>
+   <div class="row"><span class="tag s${status(x)}">${SN[status(x)]}</span><button id="hs">학습 기록</button></div></div>
+   <div class="bar" style="margin:10px 0"><i style="width:${Math.min(100,n*20)}%"></i></div>${body}</div>`;
+}
+function fbHtml(r){
+  if(r.ok===null)return `<div class="good"><b>모범 답안</b><br>${esc(r.model)}</div><div class="fb">${esc(r.feedback)}</div><div class="row" style="margin-top:8px"><button class="pri" id="s1">✅ 맞았어요</button><button class="dng" id="s0">❌ 틀렸어요</button></div>`;
+  return `<div class="${r.ok?'good':'bad'}"><b>${r.ok?'✅ 좋아요!':'❌ 아쉬워요'}${r.score==='-'?'':' · '+esc(r.score)+'점'}</b></div>
+  <div class="good"><b>모범 답안</b><br>${esc(r.model)}</div><div class="fb">${esc(r.feedback)}</div>`;
+}
+function hist(){
+  const x=S.exprs.find(e=>e.id===S.view.id);if(!x)return'';
+  const a=att(x);
+  return `<button class="back" id="bk">← 연습으로</button><div class="card"><h2>${esc(x.text)} · 학습 기록</h2>
+  <div class="mu">정답률 ${pct(x)}% · 반복 ${a.length}회 · 등록일 ${x.date}</div>
+  <div class="row" style="margin:8px 0"><button id="gp" class="pri">이어서 연습</button><button id="ed">수정</button><button id="dl" class="dng">삭제</button></div>
+  ${a.length?[...a].reverse().map(t=>`<div class="hist"><div class="mu">${new Date(t.ts).toLocaleString('ko-KR')} · ${t.ok?'정답':'오답'}</div>
+   <div><b>문제</b> ${esc(t.ko)}</div><div><b>내 답변</b> ${esc(t.user)}</div><div><b>모범 답안</b> ${esc(t.model)}</div>
+   <div class="fb mu">${esc(t.feedback)}</div></div>`).join(''):'<p class="mu">아직 연습 기록이 없습니다.</p>'}</div>`;
+}
+function wrong(){
+  const w=wrongList();
+  return `<button class="back" id="bk">← 달력으로</button><div class="card"><h2>오답 복습</h2>
+  ${w.length?w.map((o,i)=>`<div class="hist"><div class="mu">${esc(o.x.text)}</div><div class="q" style="font-size:16px">${esc(o.t.ko)}</div>
+   <div class="mu">내 답: ${esc(o.t.user)}</div><button data-wr="${o.x.id}|${o.i}">다시 풀기</button></div>`).join(''):'<p class="mu">틀린 문장이 없습니다. 👏</p>'}</div>`;
+}
+
+/* ---------- events ---------- */
+function bind(){
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  const qn=document.getElementById('qn');if(qn)qn.oninput=()=>{S.qn=Math.max(1,Math.min(100,+qn.value||30));$('#pt').value=promptText(cur())};
+  on('logo',()=>go({n:'home'}));on('add',()=>go({n:'add',d:today(),back:S.view}));
+  on('rnd',()=>{if(!S.exprs.length){S.notice='먼저 표현을 등록하세요.';return render()}
+    const x=S.exprs[Math.floor(Math.random()*S.exprs.length)];S.cur=null;go({n:'prac',id:x.id})});
+  on('wr',()=>go({n:'wrong'}));
+  on('bk',()=>{const v=S.view;S.cur=null;go(v.n==='hist'?{n:'prac',id:v.id}:v.n==='prac'?{n:'day',d:S.exprs.find(e=>e.id===v.id)?.date||''}:v.back||{n:'home'})});
+  on('addd',()=>go({n:'add',d:S.view.d,back:S.view}));
+  on('fs',submitAdd);on('s1',()=>selfDone(1));on('s0',()=>selfDone(0));on('sb',startBank);on('cp',copyP);on('ji',importJ);on('pm',()=>{S.month--;if(S.month<0){S.month=11;S.year--}render()});on('nm',()=>{S.month++;if(S.month>11){S.month=0;S.year++}render()});on('tdy',()=>{const n=new Date();S.year=n.getFullYear();S.month=n.getMonth();render()});on('gen',gen);on('sub',submit);on('hs',()=>go({n:'hist',id:S.view.id}));
+  on('nxt',()=>{S.qi++;S.cur=S.qs[S.qi];render()});on('more',gen);
+  on('fin',()=>{S.cur=null;go({n:'day',d:S.exprs.find(e=>e.id===S.view.id).date})});
+  on('gp',()=>{S.cur=null;go({n:'prac',id:S.view.id})});
+  on('ed',editEx);
+  on('dl',async()=>{if(!S.armDel){S.armDel=1;document.getElementById('dl').textContent='정말 삭제? 다시 누르면 삭제됩니다';return}
+    S.armDel=0;const d=S.exprs.find(e=>e.id===S.view.id).date;await remove(S.view.id);go({n:'day',d})});
+  document.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>go({n:'day',d:e.dataset.d}));
+  document.querySelectorAll('[data-ex]').forEach(e=>e.onclick=()=>{S.cur=null;go({n:'prac',id:e.dataset.ex})});
+  document.querySelectorAll('[data-wr]').forEach(e=>e.onclick=()=>{const[id,i]=e.dataset.wr.split('|');
+    const x=S.exprs.find(q=>q.id===id),t=att(x)[+i];S.qs=[{ko:t.ko,en:t.model,redo:+i}];S.qi=0;S.cur=S.qs[0];go({n:'prac',id})});
+}
+async function submitAdd(){
+  const d=$('#fd').value,lines=$('#ft').value.split('\n').map(s=>s.trim()).filter(Boolean),memo=$('#fm').value.trim();
+  if(!d||!lines.length){S.notice='날짜와 표현을 입력하세요.';return render()}
+  for(const l of lines){const[t,m]=l.split('|').map(s=>s.trim());
+    const x={id:uid(),date:d,text:t,meaning:m||'',memo,attempts:[],created:Date.now()};
+    S.exprs.push(x);await save(x)}
+  S.notice='';go({n:'day',d});
+}
+async function editEx(){
+  const x=S.exprs.find(e=>e.id===S.view.id);
+  const t=prompt?null:null; // prompt() is blocked in published pages, so edit inline
+  document.querySelector('.card').insertAdjacentHTML('beforeend',`<div class="hist"><label class="mu">표현</label><input id="et" value="${esc(x.text)}">
+   <label class="mu">의미</label><input id="em" value="${esc(x.meaning)}"><label class="mu">메모</label><input id="eo" value="${esc(x.memo||'')}">
+   <label class="mu">날짜</label><input type="date" id="edt" value="${x.date}" style="max-width:200px">
+   <div class="row" style="margin-top:8px"><button class="pri" id="es">저장</button></div></div>`);
+  $('#es').onclick=async()=>{Object.assign(x,{text:$('#et').value.trim()||x.text,meaning:$('#em').value.trim(),memo:$('#eo').value.trim(),date:$('#edt').value||x.date});
+    await save(x);render()};
+}
+async function ai(prompt){
+  if(!S.sample){throw new Error('AI 기능을 사용할 수 없는 환경입니다.')}
+  return S.sample.json(prompt);
+}
+async function gen(){
+  const x=S.exprs.find(e=>e.id===S.view.id);S.busy=true;render();
+  const past=att(x).slice(-8).map(t=>t.model).join(' / ');
+  try{
+    const r=await ai(`You are an English tutor for a Korean learner. Target expression: "${x.text}"${x.meaning?` (meaning: ${x.meaning})`:''}.
+Create 5 natural, native-sounding English sentences that each contain this expression correctly, each in a clearly different situation (daily life, work, travel, relationships, school...) and with different sentence structures. Avoid repeating these earlier sentences: ${past||'none'}.
+For each, also write a natural Korean sentence (the question) that the learner will translate back into English using the expression.
+Return ONLY JSON: [{"ko":"...","en":"..."}] with exactly 5 items.`);
+    S.qs=r.slice(0,5);S.qi=0;S.cur=S.qs[0];
+  }catch(e){S.notice='문제 생성에 실패했습니다: '+(e.message||'다시 시도해 주세요.')}
+  S.busy=false;render();
+}
+async function submit(){
+  const x=S.exprs.find(e=>e.id===S.view.id),p=S.cur,u=$('#ans').value.trim();
+  if(!u)return;p.user=u;
+  if(!S.sample){p.res={self:1,model:p.en,feedback:p.note?'💡 '+p.note:'',score:'-',ok:null};render();return}
+  S.busy=true;render();
+  try{
+    const r=await ai(`You grade an English translation by a Korean learner. Target expression: "${x.text}".
+Korean prompt: "${p.ko}"
+Reference sentence: "${p.en}"
+Learner's answer: "${u}"
+Judge: 1) meaning conveyed 2) grammar 3) correct use of the target expression 4) naturalness 5) would a native speaker say it.
+Return ONLY JSON: {"score":0-100,"ok":true if score>=70 AND the target expression is correctly used,"model":"best model answer in English (may equal the reference)","feedback":"Korean explanation with sections: 비교(내 답 vs 모범 답안), 문법 오류, 표현 사용 평가, 더 자연스러운 대체 표현, 이 표현을 쓰는 이유와 문장 구조. Be specific and kind."}`);
+    p.res={score:Math.round(r.score),ok:!!r.ok,model:r.model,feedback:r.feedback};
+    const rec={ko:p.ko,user:u,model:r.model,feedback:r.feedback,ok:!!r.ok,ts:Date.now()};
+    x.attempts=att(x);x.attempts.push(rec);
+    if(r.ok&&p.redo!=null&&x.attempts[p.redo])x.attempts[p.redo].fixed=true;
+    await save(x);
+  }catch(e){p.res={self:1,model:p.en,feedback:'AI 채점을 쓸 수 없어 직접 비교해 주세요.'+(p.note?'\n💡 '+p.note:''),score:'-',ok:null}}
+  S.busy=false;render();
+}
+const cur=()=>S.exprs.find(e=>e.id===S.view.id);
+function promptText(x){return `아래 영어 표현을 사용한 영어 예문 ${S.qn}개를 만들고, 각 예문의 자연스러운 한국어 해석을 JSON으로만 출력해 주세요. (설명이나 마크다운 없이 JSON만)\n표현: ${x.text}${x.meaning?' ('+x.meaning+')':''}\n조건: 표현이 반드시 포함된 원어민다운 문장 / 일상·회사·여행 등 서로 다른 상황 / 문장 구조도 다양하게\n형식: {"expression":"${x.text}","questions":[{"ko":"한국어 해석 문장","en":"영어 모범 답안","note":"표현 사용 팁(한국어)"}]}`}
+function jsonPanel(x){
+  const b=x.bank||[],left=b.filter(q=>!att(x).some(t=>t.ko===q.ko)).length;
+  return `<div><b>① 문제 JSON 만들기</b><p class="mu">아래 프롬프트를 복사해 Claude나 ChatGPT에 붙여넣고, 나온 JSON 전체를 ②에 붙여넣으세요. </p><label class="mu">한 번에 받을 문제 수 <input id="qn" type="number" min="1" max="100" value="${S.qn}" style="width:80px"></label>
+  <textarea id="pt" readonly>${esc(promptText(x))}</textarea><button id="cp" style="margin-top:6px">프롬프트 복사</button></div>
+  <div style="margin-top:14px"><b>② 받은 JSON 붙여넣기</b><textarea id="jt" placeholder='{"expression":"...","questions":[{"ko":"...","en":"..."}]}'></textarea>
+  <div class="row" style="margin-top:6px"><button class="pri" id="ji">문제 불러오기</button>${b.length?`<button class="pri" id="sb">▶ 문제 풀기 (남은 ${left}/${b.length})</button>`:''}</div></div>`;
+}
+function copyP(){const t=$('#pt');t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'))}catch(e){try{document.execCommand('copy')}catch(_){}}
+  $('#cp').textContent='복사됨 ✓ (안 되면 길게 눌러 복사)'}
+async function importJ(){
+  const x=cur(),raw=$('#jt').value;let d;
+  try{const s=raw.replace(/```(?:json)?/gi,'').trim();const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf('}'),s.lastIndexOf(']'));d=JSON.parse(s.slice(a,b+1))}
+  catch(e){S.notice='JSON을 읽을 수 없습니다. AI가 만든 JSON 전체를 그대로 붙여넣어 주세요.';return render()}
+  const arr=Array.isArray(d)?d:(d.questions||d.items||[]);
+  const q=arr.map(o=>({ko:String(o.ko||o.korean||o.kr||o.question||'').trim(),en:String(o.en||o.english||o.answer||'').trim(),note:String(o.note||o.tip||'').trim()})).filter(o=>o.ko&&o.en);
+  if(!q.length){S.notice='문제를 찾지 못했습니다. ko, en 항목이 있는지 확인해 주세요.';return render()}
+  x.bank=x.bank||[];let n=0;for(const o of q)if(!x.bank.some(b=>b.ko===o.ko)){x.bank.push(o);n++}
+  await save(x);S.notice=n+'개 문제를 불러왔습니다. “문제 풀기”를 눌러 시작하세요.';render();
+}
+function startBank(){const x=cur(),b=x.bank||[];let q=b.filter(q=>!att(x).some(t=>t.ko===q.ko));if(!q.length)q=b;
+  S.notice='';S.qs=q.map(a=>({...a}));S.qi=0;S.cur=S.qs[0];render()}
+function selfDone(ok){
+  const x=cur(),p=S.cur;p.res.ok=!!ok;
+  x.attempts=att(x);x.attempts.push({ko:p.ko,user:p.user,model:p.en,feedback:p.res.feedback,ok:!!ok,ts:Date.now()});
+  if(ok&&p.redo!=null&&x.attempts[p.redo])x.attempts[p.redo].fixed=true;
+  save(x).then(render);
+}
+init();
+</script>
+</body>
+</html>
